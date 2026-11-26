@@ -1,0 +1,183 @@
+@model IEnumerable<MB_Enterprises.Models.Product>
+@{
+    ViewBag.Title = "Warehouse Inventory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .inv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .inv-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+
+    .inv-table th {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 0.9rem 1rem;
+        border: none;
+    }
+
+    .inv-table td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-color: #f1f5f9;
+        font-size: 0.93rem;
+    }
+
+    .restock-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .restock-input {
+        width: 68px;
+        text-align: center;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="inv-header">
+    <div>
+        <h3 class="fw-bold mb-0 text-dark">Warehouse Inventory</h3>
+        <small class="text-muted">Manage stock levels, warehouse zones, and reorder alerts</small>
+    </div>
+    <a href="@Url.Action("Create", "Inventory")" class="btn btn-primary px-3 py-2 fw-semibold">
+        <i class="bi bi-plus-circle me-1"></i> Add New Product
+    </a>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="inv-card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="invSearch" onkeyup="filterInventory()" class="form-control border-start-0"
+                       placeholder="Search by SKU, Product Name, Category, or Zone..." />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="invStatusFilter" onchange="filterInventory()" class="form-select">
+                <option value="ALL">All Stock Statuses</option>
+                <option value="LOW">Low Stock Alerts Only</option>
+                <option value="OK">Healthy Stock Only</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Inventory Table -->
+<div class="inv-card">
+    <div class="table-responsive">
+        <table class="table table-hover inv-table mb-0" id="invTable">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Warehouse Zone</th>
+                    <th>Quantity</th>
+                    <th>Stock Status</th>
+                    <th>Quick Restock</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        bool isLow = item.Quantity <= item.ReorderLevel;
+                        <tr data-stock-state="@(isLow ? "LOW" : "OK")">
+                            <td class="fw-bold text-primary">@item.SKU</td>
+                            <td class="fw-semibold text-dark">@item.Name</td>
+                            <td>@item.Category</td>
+                            <td>
+                                <span class="badge bg-light text-dark border px-2 py-1">
+                                    <i class="bi bi-geo-alt text-secondary me-1"></i>@item.WarehouseZone
+                                </span>
+                            </td>
+                            <td class="fw-bold fs-6">@item.Quantity</td>
+                            <td>
+                                @if (isLow)
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                        <i class="bi bi-exclamation-circle me-1"></i>Low Stock (Min: @item.ReorderLevel)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                        <i class="bi bi-check-circle me-1"></i>In Stock
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @using (Html.BeginForm("Restock", "Inventory", FormMethod.Post, new { @class = "restock-box" }))
+                                {
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="number" name="addQty" value="10" min="1" class="form-control form-control-sm restock-input" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success fw-semibold">+Add</button>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a href="@Url.Action("Delete", "Inventory", new { id = item.Id })"
+                                   onclick="return confirm('Remove this product from warehouse inventory?');"
+                                   class="btn btn-sm btn-outline-danger" title="Delete Product">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-box-seam fs-2 d-block mb-2"></i>
+                            No products found in warehouse inventory. Click <strong>+ Add New Product</strong> to add stock.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+        function filterInventory() {
+            var input = document.getElementById("invSearch");
+            var select = document.getElementById("invStatusFilter");
+            var table = document.getElementById("invTable");
+            if (!input || !select || !table) return;
+
+            var keyword = input.value.toLowerCase();
+            var status = select.value;
+            var rows = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+            for (var i = 0; i < rows.length; i++) {
+                var state = rows[i].getAttribute("data-stock-state");
+                if (!state) continue;
+
+                var text = rows[i].textContent.toLowerCase();
+                var matchText = text.indexOf(keyword) > -1;
+                var matchStatus = (status === "ALL" || state === status);
+                rows[i].style.display = (matchText && matchStatus) ? "" : "none";
+            }
+        }
+</script>

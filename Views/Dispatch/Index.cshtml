@@ -1,0 +1,60 @@
+@model IEnumerable<MB_Enterprises.Models.DispatchOrder>
+@{
+    ViewBag.Title = "Dispatch Center";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Dispatch & Shipment Center</h3>
+    <a href="@Url.Action("Create", "Dispatch")" class="btn btn-primary">+ Create Dispatch Order</a>
+</div>
+
+<div class="card table-card">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Order #</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Assigned Vehicle</th>
+                <th>Destination</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">#DSP-@d.Id</td>
+                        <td>@(d.Product != null ? d.Product.Name : "N/A")</td>
+                        <td>@d.QuantityDispatched</td>
+                        <td>@(d.Vehicle != null ? d.Vehicle.VehicleNumber : "N/A")</td>
+                        <td>@d.Destination</td>
+                        <td>@d.DispatchDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td>
+                            <span class="badge @(d.Status == "Delivered" ? "bg-success" : "bg-warning text-dark")">@d.Status</span>
+                        </td>
+                        <td>
+                            @if (d.Status == "In-Transit")
+                            {
+                                <a href="@Url.Action("MarkDelivered", "Dispatch", new { id = d.Id })" class="btn btn-sm btn-success">Mark Delivered</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No dispatch orders yet. Click "+ Create Dispatch Order" to start.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

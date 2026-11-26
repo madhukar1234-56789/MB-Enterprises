@@ -1,0 +1,49 @@
+@model IEnumerable<MB_Enterprises.Models.Vehicle>
+@{
+    ViewBag.Title = "Fleet Manager";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Fleet & Vehicles</h3>
+    <a href="@Url.Action("Create", "Fleet")" class="btn btn-primary">+ Register Vehicle</a>
+</div>
+
+<div class="card table-card">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Vehicle Number</th>
+                <th>Driver Name</th>
+                <th>Type</th>
+                <th>Capacity (Tons)</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var v in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@v.VehicleNumber</td>
+                        <td>@v.DriverName</td>
+                        <td>@v.VehicleType</td>
+                        <td>@v.CapacityTons</td>
+                        <td>
+                            <span class="badge @(v.Status == "Available" ? "bg-success" : "bg-warning text-dark")">@v.Status</span>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("ToggleStatus", "Fleet", new { id = v.Id })" class="btn btn-sm btn-outline-primary">Toggle Status</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No vehicles registered yet.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

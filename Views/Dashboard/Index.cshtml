@@ -1,0 +1,135 @@
+@model IEnumerable<MB_Enterprises.Models.Product>
+@{
+    ViewBag.Title = "Control Tower Dashboard";
+    var dispatches = ViewBag.RecentDispatches as IEnumerable<MB_Enterprises.Models.DispatchOrder>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Operations Control Tower</h3>
+        <small class="text-muted">Live warehouse stock and fleet movement overview</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Create", "Dispatch")" class="btn btn-primary"><i class="bi bi-send-plus me-1"></i> New Dispatch</a>
+        <a href="@Url.Action("Create", "Inventory")" class="btn btn-outline-dark"><i class="bi bi-plus-lg me-1"></i> Add Stock</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">TOTAL SKUs</small>
+                    <h2 class="fw-bold mb-0">@ViewBag.TotalProducts</h2>
+                </div>
+                <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">WAREHOUSE UNITS</small>
+                    <h2 class="fw-bold mb-0">@ViewBag.TotalStockUnits</h2>
+                </div>
+                <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">AVAILABLE FLEET</small>
+                    <h2 class="fw-bold mb-0">@ViewBag.AvailableVehicles / @ViewBag.TotalVehicles</h2>
+                </div>
+                <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-truck"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">ACTIVE TRANSITS</small>
+                    <h2 class="fw-bold mb-0 text-warning">@ViewBag.ActiveDispatches</h2>
+                </div>
+                <div class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-geo-alt-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock Alerts</span>
+                <a href="@Url.Action("Index", "Inventory")" class="btn btn-sm btn-link">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Any())
+                {
+                    <p class="p-4 text-muted mb-0">All product stock levels are above reorder thresholds.</p>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>SKU</th><th>Product</th><th>Zone</th><th>Qty</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.SKU</td>
+                                    <td>@item.Name</td>
+                                    <td><span class="badge bg-secondary">@item.WarehouseZone</span></td>
+                                    <td class="text-danger fw-bold">@item.Quantity (Min: @item.ReorderLevel)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-clock-history me-2"></i>Recent Fleet Dispatches</span>
+                <a href="@Url.Action("Index", "Dispatch")" class="btn btn-sm btn-link">Manage</a>
+            </div>
+            <div class="card-body p-0">
+                @if (dispatches == null || !dispatches.Any())
+                {
+                    <p class="p-4 text-muted mb-0">No dispatches logged yet.</p>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Product</th><th>Vehicle</th><th>Destination</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in dispatches)
+                            {
+                                <tr>
+                                    <td>@d.Product.Name (@d.QuantityDispatched)</td>
+                                    <td>@d.Vehicle.VehicleNumber</td>
+                                    <td>@d.Destination</td>
+                                    <td>
+                                        <span class="badge @(d.Status == "Delivered" ? "bg-success" : "bg-warning text-dark")">@d.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@{
+    ViewBag.Title = "Reports & Analytics";
+    var products = ViewBag.Products as IEnumerable<MB_Enterprises.Models.Product> ?? new List<MB_Enterprises.Models.Product>();
+    var vehicles = ViewBag.Vehicles as IEnumerable<MB_Enterprises.Models.Vehicle> ?? new List<MB_Enterprises.Models.Vehicle>();
+    var dispatches = ViewBag.Dispatches as IEnumerable<MB_Enterprises.Models.DispatchOrder> ?? new List<MB_Enterprises.Models.DispatchOrder>();
+    int totalV = vehicles.Count();
+    int busyV = vehicles.Count(v => v.Status == "In-Transit");
+    int util = totalV > 0 ? (busyV * 100 / totalV) : 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Enterprise Reports & Export</h3>
+    <a href="@Url.Action("ExportInventoryCsv", "Reports")" class="btn btn-success">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Inventory CSV
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card table-card p-3">
+            <h6 class="text-muted">Total Dispatches Completed</h6>
+            <h3 class="fw-bold text-success">@dispatches.Count(d => d.Status == "Delivered")</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card table-card p-3">
+            <h6 class="text-muted">Total Units Shipped</h6>
+            <h3 class="fw-bold text-primary">@(dispatches.Sum(d => (int?)d.QuantityDispatched) ?? 0)</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card table-card p-3">
+            <h6 class="text-muted">Fleet Utilization Rate</h6>
+            <h3 class="fw-bold text-info">@util%</h3>
+        </div>
+    </div>
+</div>

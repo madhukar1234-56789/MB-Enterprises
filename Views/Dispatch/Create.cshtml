@@ -1,0 +1,87 @@
+@model MB_Enterprises.Models.DispatchOrder
+@{
+    ViewBag.Title = "Create Dispatch Order";
+    var products = ViewBag.Products as IEnumerable<MB_Enterprises.Models.Product>;
+    var vehicles = ViewBag.Vehicles as IEnumerable<MB_Enterprises.Models.Vehicle>;
+}
+<div class="card table-card p-4 col-md-6">
+    <h4 class="fw-bold mb-3">Dispatch Goods to Fleet</h4>
+    @using (Html.BeginForm("Create", "Dispatch", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(false, "", new { @class = "text-danger small" })
+
+        <div class="mb-3">
+            <label class="form-label">Select Product</label>
+            <select name="ProductId" id="productSelect" class="form-select" required>
+                <option value="" data-stock="0">-- Choose Product --</option>
+                @if (products != null)
+                {
+                    foreach (var p in products)
+                    {
+                        <option value="@p.Id" data-stock="@p.Quantity">@p.Name (@p.SKU) - Available: @p.Quantity</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Select Available Vehicle</label>
+            <select name="VehicleId" class="form-select" required>
+                <option value="">-- Choose Available Vehicle --</option>
+                @if (vehicles != null)
+                {
+                    foreach (var v in vehicles)
+                    {
+                        <option value="@v.Id">@v.VehicleNumber - @v.DriverName (@v.VehicleType, @v.CapacityTons T)</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Quantity to Dispatch</label>
+            @Html.TextBoxFor(m => m.QuantityDispatched, new { @class = "form-control", type = "number", min = "1", id = "qtyInput", required = "required" })
+            <small id="stockWarning" class="text-danger fw-bold d-none">Exceeds available warehouse stock!</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Destination Hub / City</label>
+            @Html.TextBoxFor(m => m.Destination, new { @class = "form-control", placeholder = "e.g., Rajkot Distribution Hub", required = "required" })
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">Confirm & Dispatch</button>
+        <a href="@Url.Action("Index", "Dispatch")" class="btn btn-secondary">Cancel</a>
+    }
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function () {
+                    var productSelect = document.getElementById("productSelect");
+                    var qtyInput = document.getElementById("qtyInput");
+                    var stockWarning = document.getElementById("stockWarning");
+                    var submitBtn = document.getElementById("submitBtn");
+
+                    function validateStock() {
+                        var selectedOption = productSelect.options[productSelect.selectedIndex];
+                        var maxStock = parseInt(selectedOption.getAttribute("data-stock")) || 0;
+                        var enteredQty = parseInt(qtyInput.value) || 0;
+
+                        if (maxStock > 0 && enteredQty > maxStock) {
+                            stockWarning.classList.remove("d-none");
+                            submitBtn.disabled = true;
+                        } else {
+                            stockWarning.classList.add("d-none");
+                            submitBtn.disabled = false;
+                        }
+                    }
+
+                    if (productSelect) productSelect.addEventListener("change", validateStock);
+                    if (qtyInput) {
+                        qtyInput.addEventListener("keyup", validateStock);
+                        qtyInput.addEventListener("change", validateStock);
+                    }
+                });
+    </script>
+}

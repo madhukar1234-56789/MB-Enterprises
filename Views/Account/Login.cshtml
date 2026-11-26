@@ -1,0 +1,122 @@
+@{
+    ViewBag.Title = "Control Tower Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%) !important;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        background: #ffffff;
+    }
+
+    .login-banner {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: #fff;
+        padding: 2.5rem 2rem;
+    }
+
+    .form-control-lg-custom {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+    }
+
+        .form-control-lg-custom:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+    .btn-login {
+        background: #2563eb;
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: all 0.2s;
+    }
+
+        .btn-login:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card login-card">
+                <div class="row g-0">
+                    <!-- Left Branding Panel -->
+                    <div class="col-md-5 login-banner d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-building-gear fs-3"></i>
+                                <span class="fs-5 fw-bold tracking-tight">MB Enterprises</span>
+                            </div>
+                            <h4 class="fw-bold mt-4">Smart Warehouse & Fleet Control Tower</h4>
+                            <p class="small text-white-50 mt-2">
+                                Centralized real-time inventory tracking, warehouse zone management, and live fleet dispatch operations.
+                            </p>
+                        </div>
+                        <div class="border-top border-white border-opacity-25 pt-3 small text-white-50">
+                            <div><i class="bi bi-shield-check me-1"></i> Enterprise Role-Based Access</div>
+                            <div class="mt-1"><i class="bi bi-database-check me-1"></i> SQL Server Synced</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Login Form -->
+                    <div class="col-md-7 p-4 p-md-5 bg-white">
+                        <h4 class="fw-bold text-dark mb-1">Welcome Back</h4>
+                        <p class="text-muted small mb-4">Sign in to access your operations dashboard</p>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger py-2 small">
+                                <i class="bi bi-exclamation-circle me-1"></i> @ViewBag.Error
+                            </div>
+                        }
+
+                        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">EMAIL ADDRESS</label>
+                                <input type="email" name="email" class="form-control form-control-lg-custom"
+                                       value="admin@mbenterprises.com" placeholder="name@mbenterprises.com" required />
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small text-secondary">PASSWORD</label>
+                                <input type="password" name="password" class="form-control form-control-lg-custom"
+                                       value="admin123" placeholder="••••••••" required />
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-login w-100 text-white">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Control Tower
+                            </button>
+                        }
+
+                        <div class="text-center mt-4 pt-3 border-top">
+                            <span class="text-muted small">Need operator access?</span>
+                            <a href="@Url.Action("Register", "Account")" class="fw-semibold small text-decoration-none ms-1">
+                                Create Staff Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
